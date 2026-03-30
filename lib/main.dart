@@ -66,7 +66,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
         balance: double.parse(depositController.text),
         password: passwordController.text,
         accountType: accountType!,
-        accountNumber: "FA23-BSE-050",
+        accountNumber: "FA23-BSE-049",
       );
 
       Navigator.push(
