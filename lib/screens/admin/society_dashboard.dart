@@ -3,6 +3,7 @@ import '../../data/hardcoded_data.dart';
 import 'manage_events.dart';
 import 'create_event.dart';
 import 'society_profile.dart';
+import '../../main.dart';
 
 class SocietyDashboardScreen extends StatefulWidget {
   final String societyId;
@@ -15,16 +16,56 @@ class SocietyDashboardScreen extends StatefulWidget {
 class _SocietyDashboardScreenState extends State<SocietyDashboardScreen> {
   int _currentIndex = 0;
 
+  Future<bool> _onWillPop() async {
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Logout?'),
+          content: const Text('Are you sure you want to exit and logout?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('No', style: TextStyle(color: Color(0xFF1E3A3A))),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1E3A3A)),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Yes', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldLogout == true) {
+      if (mounted) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const RoleSelectionScreen()),
+          (route) => false,
+        );
+      }
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<Widget> screens = [
-      SocietyHomeTab(societyId: widget.societyId),
+      SocietyHomeTab(
+        societyId: widget.societyId,
+        onViewManage: () => setState(() => _currentIndex = 1),
+        onViewCreate: () => setState(() => _currentIndex = 2),
+      ),
       ManageEventsScreen(societyId: widget.societyId),
       CreateEventScreen(societyId: widget.societyId),
       SocietyProfileScreen(societyId: widget.societyId),
     ];
 
-    return Scaffold(
+    return WillPopScope(
+      onWillPop: _onWillPop,
+      child: Scaffold(
       body: screens[_currentIndex],
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -75,6 +116,7 @@ class _SocietyDashboardScreenState extends State<SocietyDashboardScreen> {
             ),
           ],
         ),
+        ),
       ),
     );
   }
@@ -82,7 +124,14 @@ class _SocietyDashboardScreenState extends State<SocietyDashboardScreen> {
 
 class SocietyHomeTab extends StatelessWidget {
   final String societyId;
-  const SocietyHomeTab({super.key, required this.societyId});
+  final VoidCallback onViewManage;
+  final VoidCallback onViewCreate;
+  const SocietyHomeTab({
+    super.key, 
+    required this.societyId,
+    required this.onViewManage,
+    required this.onViewCreate,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +309,7 @@ class SocietyHomeTab extends StatelessWidget {
                     child: _buildActionTile(
                       icon: Icons.add_circle_outline_rounded,
                       label: 'Create\nEvent',
-                      onTap: () {},
+                      onTap: onViewCreate,
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -268,7 +317,7 @@ class SocietyHomeTab extends StatelessWidget {
                     child: _buildActionTile(
                       icon: Icons.edit_calendar_outlined,
                       label: 'Manage\nEvents',
-                      onTap: () {},
+                      onTap: onViewManage,
                     ),
                   ),
                 ],
@@ -378,6 +427,7 @@ class SocietyHomeTab extends StatelessWidget {
                         size: 14,
                         color: Color(0xFF1E3A3A),
                       ),
+                      onTap: onViewManage,
                     ),
                   ),
                 ),

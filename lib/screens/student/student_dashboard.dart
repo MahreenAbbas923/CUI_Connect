@@ -4,6 +4,7 @@ import 'all_events.dart';
 import 'my_events.dart';
 import 'student_profile.dart';
 import 'event_details.dart';
+import '../../main.dart';
 
 class StudentDashboardScreen extends StatefulWidget {
   final String studentId;
@@ -23,16 +24,59 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
   void initState() {
     super.initState();
     _screens = [
-      StudentHomeTab(studentId: widget.studentId),
+      StudentHomeTab(
+        studentId: widget.studentId, 
+        onViewAll: () {
+          setState(() {
+            _currentIndex = 1;
+          });
+        }
+      ),
       AllEventsScreen(studentId: widget.studentId),
       MyEventsScreen(studentId: widget.studentId),
       StudentProfileScreen(studentId: widget.studentId),
     ];
   }
 
+  Future<bool> _onWillPop() async {
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Logout?'),
+          content: const Text('Are you sure you want to stop browsing and logout?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('No', style: TextStyle(color: Color(0xFF1E3A3A))),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1E3A3A)),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Yes', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldLogout == true) {
+      if (mounted) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const RoleSelectionScreen()),
+          (route) => false,
+        );
+      }
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return WillPopScope(
+      onWillPop: _onWillPop,
+      child: Scaffold(
       body: _screens[_currentIndex],
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -83,13 +127,16 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }
 
+
 class StudentHomeTab extends StatelessWidget {
   final String studentId;
-  const StudentHomeTab({super.key, required this.studentId});
+  final VoidCallback onViewAll;
+  const StudentHomeTab({super.key, required this.studentId, required this.onViewAll});
 
   @override
   Widget build(BuildContext context) {
@@ -205,7 +252,7 @@ class StudentHomeTab extends StatelessWidget {
                     ),
                   ),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: onViewAll,
                     child: const Text(
                       'View All',
                       style: TextStyle(

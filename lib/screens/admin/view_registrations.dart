@@ -8,7 +8,9 @@ class ViewRegistrationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final event = HardcodedData.getAllEvents().firstWhere((e) => e["id"] == eventId);
+    final event = HardcodedData.getAllEvents().firstWhere(
+      (e) => e["id"] == eventId,
+    );
     final registrations = HardcodedData.getEventRegistrations(eventId);
     final int registered = registrations.length;
     final int capacity = event['capacity'] ?? 100;
@@ -55,7 +57,10 @@ class ViewRegistrationsScreen extends StatelessWidget {
 
                   // Category tag
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF5A623),
                       borderRadius: BorderRadius.circular(20),
@@ -86,19 +91,33 @@ class ViewRegistrationsScreen extends StatelessWidget {
                   // Date & venue row
                   Row(
                     children: [
-                      const Icon(Icons.calendar_today_rounded, size: 13, color: Colors.white60),
+                      const Icon(
+                        Icons.calendar_today_rounded,
+                        size: 13,
+                        color: Colors.white60,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         event['date'] ?? '',
-                        style: const TextStyle(color: Colors.white60, fontSize: 12),
+                        style: const TextStyle(
+                          color: Colors.white60,
+                          fontSize: 12,
+                        ),
                       ),
                       const SizedBox(width: 14),
-                      const Icon(Icons.location_on_outlined, size: 13, color: Colors.white60),
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 13,
+                        color: Colors.white60,
+                      ),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           event['venue'] ?? '',
-                          style: const TextStyle(color: Colors.white60, fontSize: 12),
+                          style: const TextStyle(
+                            color: Colors.white60,
+                            fontSize: 12,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -129,8 +148,11 @@ class ViewRegistrationsScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(Icons.people_rounded,
-                                    color: Color(0xFFF5A623), size: 22),
+                                const Icon(
+                                  Icons.people_rounded,
+                                  color: Color(0xFFF5A623),
+                                  size: 22,
+                                ),
                                 const SizedBox(height: 10),
                                 Text(
                                   registered.toString(),
@@ -165,8 +187,11 @@ class ViewRegistrationsScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(Icons.event_seat_rounded,
-                                    color: Color(0xFFF5A623), size: 22),
+                                const Icon(
+                                  Icons.event_seat_rounded,
+                                  color: Color(0xFFF5A623),
+                                  size: 22,
+                                ),
                                 const SizedBox(height: 10),
                                 Text(
                                   remaining.toString(),
@@ -242,79 +267,92 @@ class ViewRegistrationsScreen extends StatelessWidget {
                     Expanded(
                       child: registrations.isEmpty
                           ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.people_outline_rounded,
-                                size: 52, color: Colors.grey.shade300),
-                            const SizedBox(height: 12),
-                            Text(
-                              'No registrations yet.',
-                              style: TextStyle(
-                                  color: Colors.grey.shade400,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500),
-                            ),
-                          ],
-                        ),
-                      )
-                          : ListView.builder(
-                        itemCount: registrations.length,
-                        itemBuilder: (context, index) {
-                          final student = registrations[index];
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 12),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                  color: Colors.grey.shade200),
-                            ),
-                            child: Row(
-                              children: [
-                                CircleAvatar(
-                                  backgroundColor: const Color(0xFF1E3A3A),
-                                  child: Text(
-                                    student['name'][0],
-                                    style: const TextStyle(
-                                      color: Color(0xFFF5A623),
-                                      fontWeight: FontWeight.bold,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.people_outline_rounded,
+                                    size: 52,
+                                    color: Colors.grey.shade300,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    'No registrations yet.',
+                                    style: TextStyle(
+                                      color: Colors.grey.shade400,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                ],
+                              ),
+                            )
+                          : ListView.builder(
+                              itemCount: registrations.length,
+                              itemBuilder: (context, index) {
+                                final student = registrations[index];
+                                return Container(
+                                  margin: const EdgeInsets.only(bottom: 10),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 12,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: Colors.grey.shade200,
+                                    ),
+                                  ),
+                                  child: Row(
                                     children: [
-                                      Text(
-                                        student['name'],
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          color: Color(0xFF1E3A3A),
-                                          fontSize: 14,
+                                      CircleAvatar(
+                                        backgroundColor: const Color(
+                                          0xFF1E3A3A,
+                                        ),
+                                        child: Text(
+                                          student['name'][0],
+                                          style: const TextStyle(
+                                            color: Color(0xFFF5A623),
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
                                       ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        '${student['id']} • ${student['department']}',
-                                        style: TextStyle(
-                                            color: Colors.grey.shade500,
-                                            fontSize: 12),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              student['name'],
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                color: Color(0xFF1E3A3A),
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              '${student['id']} • ${student['department']}',
+                                              style: TextStyle(
+                                                color: Colors.grey.shade500,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const Icon(
+                                        Icons.check_circle_rounded,
+                                        color: Color(0xFF22C55E),
+                                        size: 20,
                                       ),
                                     ],
                                   ),
-                                ),
-                                const Icon(Icons.check_circle_rounded,
-                                    color: Color(0xFF22C55E), size: 20),
-                              ],
+                                );
+                              },
                             ),
-                          );
-                        },
-                      ),
                     ),
                   ],
                 ),

@@ -28,15 +28,18 @@ class EventCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFAF5FF),
+                      color: const Color(0xFFFFF3E0),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       event['category'] ?? 'Event',
                       style: const TextStyle(
-                        color: Color(0xFF8B5CF6),
+                        color: Color(0xFFF5A623),
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
@@ -51,28 +54,33 @@ class EventCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E1B2E),
+                  color: Color(0xFF1E3A3A),
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 'By ${event['societyName']}',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey.shade600,
-                ),
+                style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
               ),
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Icon(Icons.calendar_today, size: 16, color: Colors.grey.shade500),
+                  Icon(
+                    Icons.calendar_today,
+                    size: 16,
+                    color: Colors.grey.shade500,
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     event['date'],
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                   ),
                   const SizedBox(width: 16),
-                  Icon(Icons.access_time, size: 16, color: Colors.grey.shade500),
+                  Icon(
+                    Icons.access_time,
+                    size: 16,
+                    color: Colors.grey.shade500,
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     event['time'],
@@ -86,23 +94,32 @@ class EventCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.people_alt_outlined, size: 16, color: Colors.grey.shade500),
+                      Icon(
+                        Icons.people_alt_outlined,
+                        size: 16,
+                        color: Colors.grey.shade500,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         '${event['registeredCount']} / ${event['capacity']}',
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
                       ),
                     ],
                   ),
                   Text(
-                    event['ticketPrice'] == 'Free' ? 'Free' : '${event['ticketPrice']}',
+                    event['ticketPrice'] == 'Free'
+                        ? 'Free'
+                        : '${event['ticketPrice']}',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF8B5CF6),
+                      color: Color(0xFFF5A623),
                     ),
                   ),
                 ],
-              )
+              ),
             ],
           ),
         ),
