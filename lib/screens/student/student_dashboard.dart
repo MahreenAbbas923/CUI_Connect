@@ -36,9 +36,10 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
       body: _screens[_currentIndex],
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
+          color: Colors.white,
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.2),
+              color: Colors.grey.withOpacity(0.15),
               spreadRadius: 1,
               blurRadius: 10,
               offset: const Offset(0, -3),
@@ -49,18 +50,36 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
           currentIndex: _currentIndex,
           type: BottomNavigationBarType.fixed,
           backgroundColor: Colors.white,
-          selectedItemColor: const Color(0xFF8B5CF6),
-          unselectedItemColor: Colors.grey,
+          selectedItemColor: const Color(0xFFF5A623),
+          unselectedItemColor: Colors.grey.shade400,
+          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11),
+          elevation: 0,
           onTap: (index) {
             setState(() {
               _currentIndex = index;
             });
           },
           items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.home_outlined), activeIcon: Icon(Icons.home_rounded), label: 'Home'),
-            BottomNavigationBarItem(icon: Icon(Icons.search_outlined), activeIcon: Icon(Icons.search_rounded), label: 'Events'),
-            BottomNavigationBarItem(icon: Icon(Icons.event_note_outlined), activeIcon: Icon(Icons.event_note_rounded), label: 'My Events'),
-            BottomNavigationBarItem(icon: Icon(Icons.person_outline), activeIcon: Icon(Icons.person_rounded), label: 'Profile'),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.home_outlined),
+              activeIcon: Icon(Icons.home_rounded),
+              label: 'Home',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.search_outlined),
+              activeIcon: Icon(Icons.search_rounded),
+              label: 'Events',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.event_note_outlined),
+              activeIcon: Icon(Icons.event_note_rounded),
+              label: 'My Events',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline),
+              activeIcon: Icon(Icons.person_rounded),
+              label: 'Profile',
+            ),
           ],
         ),
       ),
@@ -76,96 +95,196 @@ class StudentHomeTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final student = HardcodedData.getStudentById(studentId) ?? {"name": "Student"};
     final allEvents = HardcodedData.getAllEvents();
-    final topEvents = allEvents.take(3).toList(); // Show a few upcoming events
+    final topEvents = allEvents.take(3).toList();
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F0),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 8),
+
+              // ── Header row ────────────────────────────────────────────
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Welcome back,',
+                        style: TextStyle(color: Colors.grey, fontSize: 14),
+                      ),
+                      Text(
+                        student['name'],
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1E3A3A),
+                        ),
+                      ),
+                    ],
+                  ),
+                  CircleAvatar(
+                    backgroundColor: const Color(0xFF1E3A3A),
+                    child: Text(
+                      (student['name'] as String).isNotEmpty
+                          ? (student['name'] as String)[0].toUpperCase()
+                          : 'S',
+                      style: const TextStyle(
+                        color: Color(0xFFF5A623),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 28),
+
+              // ── Hero banner card ──────────────────────────────────────
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E3A3A),
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: Row(
                   children: [
-                    const Text('Welcome back,', style: TextStyle(color: Colors.grey, fontSize: 14)),
-                    Text(
-                      student['name'],
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1E1B2E)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Discover Campus',
+                            style: TextStyle(
+                              color: Color(0xFFF5A623),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Find and join events from societies!',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    const Icon(
+                      Icons.celebration_rounded,
+                      color: Color(0xFFF5A623),
+                      size: 48,
                     ),
                   ],
                 ),
-                const CircleAvatar(
-                  backgroundColor: Color(0xFFD8B4FE),
-                  child: Icon(Icons.person, color: Colors.white),
-                )
-              ],
-            ),
-            const SizedBox(height: 32),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF8B5CF6), Color(0xFFD8B4FE)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(24),
               ),
-              child: const Row(
+
+              const SizedBox(height: 32),
+
+              // ── Featured events header ────────────────────────────────
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Discover Campus', style: TextStyle(color: Colors.white, fontSize: 16)),
-                        SizedBox(height: 8),
-                        Text('Find and join events from 5 different societies!', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-                      ],
+                  const Text(
+                    'Featured Events',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1E3A3A),
                     ),
                   ),
-                  Icon(Icons.celebration, color: Colors.white, size: 48),
+                  TextButton(
+                    onPressed: () {},
+                    child: const Text(
+                      'View All',
+                      style: TextStyle(
+                        color: Color(0xFFF5A623),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ],
               ),
-            ),
-            const SizedBox(height: 32),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Featured Events', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                TextButton(
-                  onPressed: () {
-                    // This is handled by BottomNav theoretically, so we could just use a callback, or navigate
-                    // For simplicity, we just leave it as is or push a new route
+
+              const SizedBox(height: 12),
+
+              // ── Event cards ───────────────────────────────────────────
+              ...topEvents.map((e) => Container(
+                margin: const EdgeInsets.only(bottom: 14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 10,
+                  ),
+                  leading: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF3E0),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.event_rounded,
+                      color: Color(0xFFF5A623),
+                      size: 22,
+                    ),
+                  ),
+                  title: Text(
+                    e['title'],
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1E3A3A),
+                      fontSize: 15,
+                    ),
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      '${e['date']} • ${e['societyName']}',
+                      style: TextStyle(
+                        color: Colors.grey.shade500,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 14,
+                    color: Color(0xFF1E3A3A),
+                  ),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => EventDetailsScreen(
+                          studentId: studentId,
+                          event: e,
+                        ),
+                      ),
+                    );
                   },
-                  child: const Text('View All', style: TextStyle(color: Color(0xFF8B5CF6))),
-                )
-              ],
-            ),
-            const SizedBox(height: 16),
-            ...topEvents.map((e) => Card(
-              margin: const EdgeInsets.only(bottom: 16),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: Colors.grey.shade200),
-              ),
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(16),
-                title: Text(e['title'], style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('${e['date']} • ${e['societyName']}'),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                onTap: () {
-                   Navigator.push(context, MaterialPageRoute(builder: (context) => EventDetailsScreen(studentId: studentId, event: e)));
-                },
-              ),
-            ))
-          ],
+                ),
+              )),
+            ],
+          ),
         ),
       ),
     );
   }
 }
-
