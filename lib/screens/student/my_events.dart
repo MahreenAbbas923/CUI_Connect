@@ -11,7 +11,8 @@ class MyEventsScreen extends StatefulWidget {
   State<MyEventsScreen> createState() => _MyEventsScreenState();
 }
 
-class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProviderStateMixin {
+class _MyEventsScreenState extends State<MyEventsScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -30,17 +31,46 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cancel Registration'),
-        content: const Text('Are you sure you want to cancel your registration for this event?'),
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text(
+          'Cancel Registration',
+          style: TextStyle(
+            color: Color(0xFF1E3A3A),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: const Text(
+          'Are you sure you want to cancel your registration for this event?',
+          style: TextStyle(color: Colors.grey),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('No')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text(
+              'No',
+              style: TextStyle(
+                color: Color(0xFF1E3A3A),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1E3A3A),
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
             onPressed: () {
               HardcodedData.cancelRegistration(widget.studentId, eventId);
               Navigator.pop(ctx);
               setState(() {});
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Registration cancelled.')));
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Registration cancelled.')),
+              );
             },
             child: const Text('Yes, Cancel'),
           ),
@@ -51,53 +81,137 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
-    List<Map<String, dynamic>> myEvents = HardcodedData.getStudentEvents(widget.studentId);
-    
-    // Simplistic split based on hardcoded dates, or just show all as upcoming since it's 2026.
-    List<Map<String, dynamic>> upcomingEvents = myEvents; // In reality, filter by DateTime.now()
-    List<Map<String, dynamic>> pastEvents = []; // Leaving empty for this demo since dates are in 2026
+    List<Map<String, dynamic>> myEvents =
+    HardcodedData.getStudentEvents(widget.studentId);
 
-    return SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.all(24.0),
-            child: Text(
-              'My Events',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF1E1B2E)),
+    List<Map<String, dynamic>> upcomingEvents = myEvents;
+    List<Map<String, dynamic>> pastEvents = [];
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F0),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── Header ──────────────────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'My Events',
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1E3A3A),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E3A3A),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${myEvents.length} registered',
+                      style: const TextStyle(
+                        color: Color(0xFFF5A623),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          TabBar(
-            controller: _tabController,
-            labelColor: const Color(0xFF8B5CF6),
-            unselectedLabelColor: Colors.grey,
-            indicatorColor: const Color(0xFF8B5CF6),
-            tabs: const [
-              Tab(text: 'Upcoming'),
-              Tab(text: 'Past'),
-            ],
-          ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _buildEventList(upcomingEvents, true),
-                _buildEventList(pastEvents, false),
-              ],
+
+            const SizedBox(height: 20),
+
+            // ── Tab bar ──────────────────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Container(
+                height: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: TabBar(
+                  controller: _tabController,
+                  labelColor: Colors.white,
+                  unselectedLabelColor: Colors.grey,
+                  labelStyle: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                  unselectedLabelStyle: const TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13,
+                  ),
+                  indicator: BoxDecoration(
+                    color: const Color(0xFF1E3A3A),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  dividerColor: Colors.transparent,
+                  padding: const EdgeInsets.all(4),
+                  tabs: const [
+                    Tab(text: 'Upcoming'),
+                    Tab(text: 'Past'),
+                  ],
+                ),
+              ),
             ),
-          ),
-        ],
+
+            const SizedBox(height: 8),
+
+            // ── Tab content ──────────────────────────────────────────────
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildEventList(upcomingEvents, true),
+                  _buildEventList(pastEvents, false),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildEventList(List<Map<String, dynamic>> events, bool isUpcoming) {
+  Widget _buildEventList(
+      List<Map<String, dynamic>> events, bool isUpcoming) {
     if (events.isEmpty) {
       return Center(
-        child: Text(
-          isUpcoming ? 'You have no upcoming events.' : 'No past events.',
-          style: const TextStyle(color: Colors.grey),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              isUpcoming
+                  ? Icons.event_available_rounded
+                  : Icons.history_rounded,
+              size: 56,
+              color: Colors.grey.shade300,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              isUpcoming
+                  ? 'You have no upcoming events.'
+                  : 'No past events.',
+              style: TextStyle(
+                color: Colors.grey.shade400,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
         ),
       );
     }
@@ -110,19 +224,25 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
         return EventCard(
           event: event,
           onTap: () {
-             Navigator.push(
-               context,
-               MaterialPageRoute(
-                 builder: (context) => EventDetailsScreen(studentId: widget.studentId, event: event),
-               )
-             ).then((_) => setState((){}));
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => EventDetailsScreen(
+                  studentId: widget.studentId,
+                  event: event,
+                ),
+              ),
+            ).then((_) => setState(() {}));
           },
-          trailing: isUpcoming 
-            ? IconButton(
-                icon: const Icon(Icons.cancel_outlined, color: Colors.red),
-                onPressed: () => _cancelRegistration(event['id']),
-              )
-            : null,
+          trailing: isUpcoming
+              ? IconButton(
+            icon: const Icon(
+              Icons.cancel_outlined,
+              color: Color(0xFF1E3A3A),
+            ),
+            onPressed: () => _cancelRegistration(event['id']),
+          )
+              : null,
         );
       },
     );

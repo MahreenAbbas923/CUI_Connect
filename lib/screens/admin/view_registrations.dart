@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../data/hardcoded_data.dart';
-import 'manage_students.dart'; // We can push this to manage explicitly
+import 'manage_students.dart';
 
 class ViewRegistrationsScreen extends StatelessWidget {
   final String eventId;
@@ -10,66 +10,316 @@ class ViewRegistrationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final event = HardcodedData.getAllEvents().firstWhere((e) => e["id"] == eventId);
     final registrations = HardcodedData.getEventRegistrations(eventId);
+    final int registered = registrations.length;
+    final int capacity = event['capacity'] ?? 100;
+    final int remaining = capacity - registered;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Registrations', style: TextStyle(color: Color(0xFF1E1B2E))),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: const BackButton(color: Color(0xFF8B5CF6)),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(24.0),
+      backgroundColor: const Color(0xFFF5F5F0),
+      body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              event['title'],
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1E1B2E)),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${registrations.length} registered students',
-              style: const TextStyle(color: Colors.grey, fontSize: 16),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
-                       Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => ManageStudentsScreen(eventId: eventId))
-                       );
-                    },
-                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)), // Red
-                    child: const Text('Manage (Remove)', style: TextStyle(color: Colors.white)),
-                  ),
+            // ── Dark teal banner ──────────────────────────────────────
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+              decoration: const BoxDecoration(
+                color: Color(0xFF1E3A3A),
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(36),
+                  bottomRight: Radius.circular(36),
                 ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            Expanded(
-              child: registrations.isEmpty
-                ? const Center(child: Text("No registrations yet."))
-                : ListView.builder(
-                    itemCount: registrations.length,
-                    itemBuilder: (context, index) {
-                      final student = registrations[index];
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: CircleAvatar(
-                          backgroundColor: const Color(0xFFD8B4FE),
-                          child: Text(student['name'][0], style: const TextStyle(color: Colors.white)),
-                        ),
-                        title: Text(student['name'], style: const TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: Text('${student['id']} • ${student['department']}'),
-                        trailing: const Icon(Icons.check_circle, color: Color(0xFF22C55E)),
-                      );
-                    },
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Back button
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
+                    ),
                   ),
-            )
+                  const SizedBox(height: 20),
+
+                  // Category tag
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF5A623),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      event['category'] ?? 'Event',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
+                  // Event title
+                  Text(
+                    event['title'],
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      height: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+
+                  // Date & venue row
+                  Row(
+                    children: [
+                      const Icon(Icons.calendar_today_rounded, size: 13, color: Colors.white60),
+                      const SizedBox(width: 4),
+                      Text(
+                        event['date'] ?? '',
+                        style: const TextStyle(color: Colors.white60, fontSize: 12),
+                      ),
+                      const SizedBox(width: 14),
+                      const Icon(Icons.location_on_outlined, size: 13, color: Colors.white60),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          event['venue'] ?? '',
+                          style: const TextStyle(color: Colors.white60, fontSize: 12),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // ── Stat cards ──────────────────────────────────
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1E3A3A),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(Icons.people_rounded,
+                                    color: Color(0xFFF5A623), size: 22),
+                                const SizedBox(height: 10),
+                                Text(
+                                  registered.toString(),
+                                  style: const TextStyle(
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                const Text(
+                                  'Registered',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.white60,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF3E0),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: Colors.orange.shade100),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(Icons.event_seat_rounded,
+                                    color: Color(0xFFF5A623), size: 22),
+                                const SizedBox(height: 10),
+                                Text(
+                                  remaining.toString(),
+                                  style: const TextStyle(
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFFF5A623),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                const Text(
+                                  'Seats Left',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.grey,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // ── Manage button ───────────────────────────────
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  ManageStudentsScreen(eventId: eventId),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFF5A623),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        child: const Text('Manage Registrations'),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // ── Section label ───────────────────────────────
+                    const Text(
+                      'Registered Students',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E3A3A),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // ── Student list ────────────────────────────────
+                    Expanded(
+                      child: registrations.isEmpty
+                          ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.people_outline_rounded,
+                                size: 52, color: Colors.grey.shade300),
+                            const SizedBox(height: 12),
+                            Text(
+                              'No registrations yet.',
+                              style: TextStyle(
+                                  color: Colors.grey.shade400,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500),
+                            ),
+                          ],
+                        ),
+                      )
+                          : ListView.builder(
+                        itemCount: registrations.length,
+                        itemBuilder: (context, index) {
+                          final student = registrations[index];
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                  color: Colors.grey.shade200),
+                            ),
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  backgroundColor: const Color(0xFF1E3A3A),
+                                  child: Text(
+                                    student['name'][0],
+                                    style: const TextStyle(
+                                      color: Color(0xFFF5A623),
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        student['name'],
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(0xFF1E3A3A),
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${student['id']} • ${student['department']}',
+                                        style: TextStyle(
+                                            color: Colors.grey.shade500,
+                                            fontSize: 12),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(Icons.check_circle_rounded,
+                                    color: Color(0xFF22C55E), size: 20),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),

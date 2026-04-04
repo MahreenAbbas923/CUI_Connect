@@ -27,7 +27,6 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
 
     if (HardcodedData.societyAdminLogin(email, password)) {
       var society = HardcodedData.getSocietyByEmail(email);
-      // Extra verification to ensure they selected the correct society dropdown matching their email
       if (society != null && society['id'] == _selectedSocietyId) {
         Navigator.pushReplacement(
           context,
@@ -36,7 +35,7 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
           ),
         );
       } else {
-         setState(() { _errorMessage = 'Email does not match selected society'; });
+        setState(() { _errorMessage = 'Email does not match selected society'; });
       }
     } else {
       setState(() { _errorMessage = 'Invalid email or password'; });
@@ -46,10 +45,11 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F0),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: const BackButton(color: Color(0xFF8B5CF6)),
+        leading: const BackButton(color: Color(0xFF1E3A3A)),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -57,18 +57,26 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(Icons.admin_panel_settings_rounded, size: 64, color: Color(0xFF8B5CF6)),
+              const Icon(
+                Icons.admin_panel_settings_rounded,
+                size: 64,
+                color: Color(0xFF1E3A3A),
+              ),
               const SizedBox(height: 24),
               const Text(
                 'Society Admin Portal',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF1E1B2E)),
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1E3A3A),
+                ),
               ),
               const SizedBox(height: 8),
               const Text(
                 'Manage your campus community with elegance and ease.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey),
+                style: TextStyle(color: Color(0xFFF5A623)),
               ),
               const SizedBox(height: 48),
               if (_errorMessage.isNotEmpty) ...[
@@ -81,15 +89,36 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
               ],
               Text(
                 'SELECT SOCIETY',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF8B5CF6).withOpacity(0.8)),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF1E3A3A).withOpacity(0.7),
+                ),
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 value: _selectedSocietyId,
-                decoration: const InputDecoration(
-                  contentPadding: EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+                  filled: true,
+                  fillColor: Colors.white,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide(color: Colors.grey.shade200),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(color: Color(0xFFF5A623), width: 2),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
-                hint: const Text('Choose your organization'),
+                hint: Text(
+                  'Choose your organization',
+                  style: TextStyle(color: Colors.grey.shade400),
+                ),
                 items: HardcodedData.societies.map((society) {
                   return DropdownMenuItem<String>(
                     value: society['id'],
@@ -103,34 +132,86 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
               const SizedBox(height: 24),
               Text(
                 'ADMIN EMAIL',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF8B5CF6).withOpacity(0.8)),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF1E3A3A).withOpacity(0.7),
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: '@ admin@campus.edu',
-                  prefixIcon: Icon(Icons.alternate_email),
+                  hintStyle: TextStyle(color: Colors.grey.shade400),
+                  prefixIcon: const Icon(Icons.alternate_email, color: Color(0xFF1E3A3A)),
+                  filled: true,
+                  fillColor: Colors.white,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide(color: Colors.grey.shade200),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(color: Color(0xFFF5A623), width: 2),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
               Text(
                 'PASSWORD',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF8B5CF6).withOpacity(0.8)),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF1E3A3A).withOpacity(0.7),
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: _passwordController,
                 obscureText: true,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: '********',
-                  prefixIcon: Icon(Icons.lock_outline),
+                  hintStyle: TextStyle(color: Colors.grey.shade400),
+                  prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF1E3A3A)),
+                  filled: true,
+                  fillColor: Colors.white,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide(color: Colors.grey.shade200),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(color: Color(0xFFF5A623), width: 2),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
               ),
               const SizedBox(height: 32),
               ElevatedButton(
                 onPressed: _login,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFF5A623),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(32),
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                  ),
+                ),
                 child: const Text('ADMIN LOGIN'),
               ),
               const SizedBox(height: 24),
@@ -138,9 +219,12 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
                 onPressed: () => Navigator.pop(context),
                 child: const Text(
                   '← Back to Student Login',
-                  style: TextStyle(color: Color(0xFF8B5CF6), fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: Color(0xFF1E3A3A),
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              )
+              ),
             ],
           ),
         ),
