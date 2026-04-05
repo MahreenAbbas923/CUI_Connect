@@ -98,12 +98,12 @@ class RoleSelectionScreen extends StatelessWidget {
                 const SizedBox(height: 48),
 
                 // ── Top greeting row ──────────────────────────────────────
-                Row(
+                const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
+                      children: [
                         Text(
                           "Let's get",
                           style: TextStyle(
@@ -121,19 +121,6 @@ class RoleSelectionScreen extends StatelessWidget {
                           ),
                         ),
                       ],
-                    ),
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1E3A3A),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: const Icon(
-                        Icons.event_available_rounded,
-                        color: Color(0xFFF5A623),
-                        size: 26,
-                      ),
                     ),
                   ],
                 ),
@@ -372,17 +359,17 @@ class RoleSelectionScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(color: Colors.grey.shade200),
                   ),
-                  child: Row(
+                  child: const Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.event_note_rounded,
                         color: Color(0xFFF5A623),
                         size: 32,
                       ),
-                      const SizedBox(width: 16),
+                      SizedBox(width: 16),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
+                        children: [
                           Text(
                             'Jalsi',
                             style: TextStyle(
@@ -400,8 +387,8 @@ class RoleSelectionScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const Spacer(),
-                      const Icon(
+                      Spacer(),
+                      Icon(
                         Icons.arrow_forward_ios_rounded,
                         color: Color(0xFF1E3A3A),
                         size: 16,
@@ -461,3 +448,4 @@ class RoleSelectionScreen extends StatelessWidget {
     );
   }
 }
+

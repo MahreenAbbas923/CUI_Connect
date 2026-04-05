@@ -13,6 +13,69 @@ class ManageEventsScreen extends StatefulWidget {
 class _ManageEventsScreenState extends State<ManageEventsScreen> {
   String _searchQuery = '';
 
+  void _editEvent(Map<String, dynamic> event) {
+    final TextEditingController timeController = TextEditingController(text: event['time']);
+    final TextEditingController priceController = TextEditingController(text: event['ticketPrice']);
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text(
+          'Edit Event',
+          style: TextStyle(color: Color(0xFF1E3A3A), fontWeight: FontWeight.bold),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: timeController,
+              decoration: const InputDecoration(
+                labelText: 'Timing (e.g., 7:00 PM)',
+                labelStyle: TextStyle(color: Color(0xFF1E3A3A)),
+                focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFF5A623))),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: priceController,
+              decoration: const InputDecoration(
+                labelText: 'Ticket Price (e.g., Rs.500 or Free)',
+                labelStyle: TextStyle(color: Color(0xFF1E3A3A)),
+                focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFF5A623))),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w600)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1E3A3A),
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            ),
+            onPressed: () {
+              final updatedEvent = Map<String, dynamic>.from(event);
+              updatedEvent['time'] = timeController.text;
+              updatedEvent['ticketPrice'] = priceController.text;
+              HardcodedData.updateEvent(event['id'], updatedEvent);
+              Navigator.pop(ctx);
+              setState(() {});
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Event updated.')));
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _deleteEvent(String eventId) {
     showDialog(
       context: context,
@@ -305,11 +368,7 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
                           children: [
                             Expanded(
                               child: OutlinedButton(
-                                onPressed: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Edit feature tap!')),
-                                  );
-                                },
+                                onPressed: () => _editEvent(event),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: const Color(0xFF1E3A3A),
                                   side: const BorderSide(color: Color(0xFF1E3A3A), width: 1.5),

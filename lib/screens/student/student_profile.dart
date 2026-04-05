@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../data/hardcoded_data.dart';
-import '../auth/student_login.dart';
 import 'recommend_event.dart';
+import '../../main.dart';
 
 class StudentProfileScreen extends StatelessWidget {
   final String studentId;
@@ -24,7 +24,7 @@ class StudentProfileScreen extends StatelessWidget {
               // ── Dark teal header ──────────────────────────────────────
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(24, 32, 24, 40),
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
                 decoration: const BoxDecoration(
                   color: Color(0xFF1E3A3A),
                   borderRadius: BorderRadius.only(
@@ -35,14 +35,14 @@ class StudentProfileScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     CircleAvatar(
-                      radius: 50,
+                      radius: 36,
                       backgroundColor: const Color(0xFFF5A623),
                       child: Text(
                         (student['name'] as String).isNotEmpty
                             ? (student['name'] as String)[0].toUpperCase()
                             : 'S',
                         style: const TextStyle(
-                          fontSize: 40,
+                          fontSize: 28,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
@@ -52,7 +52,7 @@ class StudentProfileScreen extends StatelessWidget {
                     Text(
                       student['name'],
                       style: const TextStyle(
-                        fontSize: 24,
+                        fontSize: 20,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
@@ -254,7 +254,7 @@ class StudentProfileScreen extends StatelessWidget {
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const StudentLoginScreen(),
+                        builder: (context) => const RoleSelectionScreen(),
                       ),
                           (route) => false,
                     );

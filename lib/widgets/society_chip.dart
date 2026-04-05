@@ -20,10 +20,10 @@ class SocietyChip extends StatelessWidget {
         margin: const EdgeInsets.only(right: 8.0),
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF8B5CF6) : Colors.white,
+          color: isSelected ? const Color(0xFF1E3A3A) : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? const Color(0xFF8B5CF6) : Colors.grey.shade300,
+            color: isSelected ? const Color(0xFF1E3A3A) : Colors.grey.shade300,
           ),
         ),
         child: Text(
