@@ -15,29 +15,87 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
   final _phoneController = TextEditingController();
   final _deptController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   String _errorMessage = '';
 
+  bool _isPasswordValid(String password) {
+    if (password.length < 8) return false;
+    int digitCount = 0;
+    int charCount = 0;
+    for (int i = 0; i < password.length; i++) {
+      if (RegExp(r'[0-9]').hasMatch(password[i])) digitCount++;
+      if (RegExp(r'[a-zA-Z]').hasMatch(password[i])) charCount++;
+    }
+    return digitCount >= 6 && charCount >= 2;
+  }
+
   void _signup() {
-    setState(() { _errorMessage = ''; });
+    setState(() {
+      _errorMessage = '';
+    });
 
     final id = _idController.text.trim();
-    if (id.isEmpty || _nameController.text.isEmpty || _passwordController.text.isEmpty) {
-      setState(() { _errorMessage = 'Please fill all required fields'; });
+    final email = _emailController.text.trim();
+    final phone = _phoneController.text.trim();
+    final password = _passwordController.text;
+    final confirmPassword = _confirmPasswordController.text;
+
+    if (id.isEmpty ||
+        _nameController.text.isEmpty ||
+        email.isEmpty ||
+        phone.isEmpty ||
+        _deptController.text.isEmpty ||
+        password.isEmpty ||
+        confirmPassword.isEmpty) {
+      setState(() {
+        _errorMessage = 'Please fill all required fields';
+      });
+      return;
+    }
+
+    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email)) {
+      setState(() {
+        _errorMessage = 'Invalid email format';
+      });
+      return;
+    }
+
+    if (!RegExp(r'^\d+$').hasMatch(phone)) {
+      setState(() {
+        _errorMessage = 'Phone must contain only numeric digits';
+      });
+      return;
+    }
+
+    if (!_isPasswordValid(password)) {
+      setState(() {
+        _errorMessage =
+            'Password must be at least 8 characters (min 6 digits, 2 letters)';
+      });
+      return;
+    }
+
+    if (password != confirmPassword) {
+      setState(() {
+        _errorMessage = 'Passwords do not match';
+      });
       return;
     }
 
     if (HardcodedData.studentExists(id)) {
-      setState(() { _errorMessage = 'Student ID already registered'; });
+      setState(() {
+        _errorMessage = 'Student ID already registered';
+      });
       return;
     }
 
     HardcodedData.addStudent({
       "id": id,
       "name": _nameController.text.trim(),
-      "email": _emailController.text.trim(),
-      "phone": _phoneController.text.trim(),
+      "email": email,
+      "phone": phone,
       "department": _deptController.text.trim(),
-      "password": _passwordController.text,
+      "password": password,
       "registeredEvents": <String>[],
     });
 
@@ -57,8 +115,6 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-
-
               // ── Back button ───────────────────────────────────────────
               Align(
                 alignment: Alignment.centerLeft,
@@ -115,7 +171,11 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
                 controller: _idController,
                 decoration: InputDecoration(
                   labelText: 'Student ID *',
-                  prefixIcon: const Icon(Icons.badge_outlined, color: Color(0xFF1E3A3A)),
+                  hintText: 'e.g. S12345',
+                  prefixIcon: const Icon(
+                    Icons.badge_outlined,
+                    color: Color(0xFF1E3A3A),
+                  ),
                   labelStyle: const TextStyle(color: Color(0xFF1E3A3A)),
                   filled: true,
                   fillColor: Colors.white,
@@ -125,7 +185,10 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: Color(0xFFF5A623), width: 2),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFF5A623),
+                      width: 2,
+                    ),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
@@ -139,7 +202,10 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
                 controller: _nameController,
                 decoration: InputDecoration(
                   labelText: 'Full Name *',
-                  prefixIcon: const Icon(Icons.person_outline_rounded, color: Color(0xFF1E3A3A)),
+                  prefixIcon: const Icon(
+                    Icons.person_outline_rounded,
+                    color: Color(0xFF1E3A3A),
+                  ),
                   labelStyle: const TextStyle(color: Color(0xFF1E3A3A)),
                   filled: true,
                   fillColor: Colors.white,
@@ -149,7 +215,10 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: Color(0xFFF5A623), width: 2),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFF5A623),
+                      width: 2,
+                    ),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
@@ -164,7 +233,11 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
                   labelText: 'Email',
-                  prefixIcon: const Icon(Icons.email_outlined, color: Color(0xFF1E3A3A)),
+                  hintText: 'e.g. student@uni.edu',
+                  prefixIcon: const Icon(
+                    Icons.email_outlined,
+                    color: Color(0xFF1E3A3A),
+                  ),
                   labelStyle: const TextStyle(color: Color(0xFF1E3A3A)),
                   filled: true,
                   fillColor: Colors.white,
@@ -174,7 +247,10 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: Color(0xFFF5A623), width: 2),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFF5A623),
+                      width: 2,
+                    ),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
@@ -189,7 +265,11 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
                   labelText: 'Phone',
-                  prefixIcon: const Icon(Icons.phone_outlined, color: Color(0xFF1E3A3A)),
+                  hintText: 'e.g. 03001234567 (digits only)',
+                  prefixIcon: const Icon(
+                    Icons.phone_outlined,
+                    color: Color(0xFF1E3A3A),
+                  ),
                   labelStyle: const TextStyle(color: Color(0xFF1E3A3A)),
                   filled: true,
                   fillColor: Colors.white,
@@ -199,7 +279,10 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: Color(0xFFF5A623), width: 2),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFF5A623),
+                      width: 2,
+                    ),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
@@ -213,7 +296,10 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
                 controller: _deptController,
                 decoration: InputDecoration(
                   labelText: 'Department (e.g. CS)',
-                  prefixIcon: const Icon(Icons.school_outlined, color: Color(0xFF1E3A3A)),
+                  prefixIcon: const Icon(
+                    Icons.school_outlined,
+                    color: Color(0xFF1E3A3A),
+                  ),
                   labelStyle: const TextStyle(color: Color(0xFF1E3A3A)),
                   filled: true,
                   fillColor: Colors.white,
@@ -223,7 +309,10 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: Color(0xFFF5A623), width: 2),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFF5A623),
+                      width: 2,
+                    ),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
@@ -238,7 +327,13 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
                 obscureText: true,
                 decoration: InputDecoration(
                   labelText: 'Password *',
-                  prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF1E3A3A)),
+                  hintText: '********',
+                  helperText: 'Requires 2 characters and 6 numbers',
+                  helperStyle: const TextStyle(color: Color(0xFF1E3A3A), fontWeight: FontWeight.w500),
+                  prefixIcon: const Icon(
+                    Icons.lock_outline,
+                    color: Color(0xFF1E3A3A),
+                  ),
                   labelStyle: const TextStyle(color: Color(0xFF1E3A3A)),
                   filled: true,
                   fillColor: Colors.white,
@@ -248,7 +343,42 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: Color(0xFFF5A623), width: 2),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFF5A623),
+                      width: 2,
+                    ),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              
+              TextField(
+                controller: _confirmPasswordController,
+                obscureText: true,
+                decoration: InputDecoration(
+                  labelText: 'Confirm Password *',
+                  hintText: '********',
+                  prefixIcon: const Icon(
+                    Icons.lock_outline,
+                    color: Color(0xFF1E3A3A),
+                  ),
+                  labelStyle: const TextStyle(color: Color(0xFF1E3A3A)),
+                  filled: true,
+                  fillColor: Colors.white,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide(color: Colors.grey.shade200),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFF5A623),
+                      width: 2,
+                    ),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),

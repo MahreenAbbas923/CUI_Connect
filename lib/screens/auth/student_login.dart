@@ -16,12 +16,16 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
   String _errorMessage = '';
 
   void _login() {
-    setState(() { _errorMessage = ''; });
+    setState(() {
+      _errorMessage = '';
+    });
     final id = _idController.text.trim();
     final password = _passwordController.text;
 
     if (id.isEmpty || password.isEmpty) {
-      setState(() { _errorMessage = 'Please enter both ID and password'; });
+      setState(() {
+        _errorMessage = 'Please enter both ID and password';
+      });
       return;
     }
 
@@ -33,7 +37,9 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
         ),
       );
     } else {
-      setState(() { _errorMessage = 'Invalid ID or password'; });
+      setState(() {
+        _errorMessage = 'Invalid ID or password';
+      });
     }
   }
 
@@ -54,7 +60,11 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 20),
-                const Icon(Icons.school_rounded, size: 64, color: Color(0xFF1E3A3A)),
+                const Icon(
+                  Icons.school_rounded,
+                  size: 64,
+                  color: Color(0xFF1E3A3A),
+                ),
                 const SizedBox(height: 24),
                 const Text(
                   'Student Login',
@@ -75,7 +85,10 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
                 if (_errorMessage.isNotEmpty) ...[
                   Text(
                     _errorMessage,
-                    style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: Colors.red,
+                      fontWeight: FontWeight.bold,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
@@ -85,7 +98,10 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
                   decoration: InputDecoration(
                     labelText: 'Student ID',
                     hintText: 'e.g. S12345',
-                    prefixIcon: const Icon(Icons.badge_outlined, color: Color(0xFF1E3A3A)),
+                    prefixIcon: const Icon(
+                      Icons.badge_outlined,
+                      color: Color(0xFF1E3A3A),
+                    ),
                     labelStyle: const TextStyle(color: Color(0xFF1E3A3A)),
                     filled: true,
                     fillColor: Colors.white,
@@ -95,7 +111,10 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
-                      borderSide: const BorderSide(color: Color(0xFFF5A623), width: 2),
+                      borderSide: const BorderSide(
+                        color: Color(0xFFF5A623),
+                        width: 2,
+                      ),
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
@@ -109,7 +128,10 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
                   obscureText: true,
                   decoration: InputDecoration(
                     labelText: 'Password',
-                    prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF1E3A3A)),
+                    prefixIcon: const Icon(
+                      Icons.lock_outline,
+                      color: Color(0xFF1E3A3A),
+                    ),
                     labelStyle: const TextStyle(color: Color(0xFF1E3A3A)),
                     filled: true,
                     fillColor: Colors.white,
@@ -119,7 +141,10 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
-                      borderSide: const BorderSide(color: Color(0xFFF5A623), width: 2),
+                      borderSide: const BorderSide(
+                        color: Color(0xFFF5A623),
+                        width: 2,
+                      ),
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
@@ -151,7 +176,9 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const StudentSignupScreen()),
+                      MaterialPageRoute(
+                        builder: (context) => const StudentSignupScreen(),
+                      ),
                     );
                   },
                   child: const Text(

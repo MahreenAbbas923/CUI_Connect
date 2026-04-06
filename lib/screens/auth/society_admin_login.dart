@@ -6,7 +6,8 @@ class SocietyAdminLoginScreen extends StatefulWidget {
   const SocietyAdminLoginScreen({super.key});
 
   @override
-  State<SocietyAdminLoginScreen> createState() => _SocietyAdminLoginScreenState();
+  State<SocietyAdminLoginScreen> createState() =>
+      _SocietyAdminLoginScreenState();
 }
 
 class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
@@ -16,12 +17,16 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
   String _errorMessage = '';
 
   void _login() {
-    setState(() { _errorMessage = ''; });
+    setState(() {
+      _errorMessage = '';
+    });
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
     if (_selectedSocietyId == null || email.isEmpty || password.isEmpty) {
-      setState(() { _errorMessage = 'Please fill all fields'; });
+      setState(() {
+        _errorMessage = 'Please fill all fields';
+      });
       return;
     }
 
@@ -31,14 +36,19 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => SocietyDashboardScreen(societyId: society['id']),
+            builder: (context) =>
+                SocietyDashboardScreen(societyId: society['id']),
           ),
         );
       } else {
-        setState(() { _errorMessage = 'Email does not match selected society'; });
+        setState(() {
+          _errorMessage = 'Email does not match selected society';
+        });
       }
     } else {
-      setState(() { _errorMessage = 'Invalid email or password'; });
+      setState(() {
+        _errorMessage = 'Invalid email or password';
+      });
     }
   }
 
@@ -82,7 +92,10 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
               if (_errorMessage.isNotEmpty) ...[
                 Text(
                   _errorMessage,
-                  style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.bold,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
@@ -99,7 +112,10 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
               DropdownButtonFormField<String>(
                 value: _selectedSocietyId,
                 decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 18,
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                   enabledBorder: OutlineInputBorder(
@@ -108,7 +124,10 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: Color(0xFFF5A623), width: 2),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFF5A623),
+                      width: 2,
+                    ),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
@@ -126,7 +145,9 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
                   );
                 }).toList(),
                 onChanged: (val) {
-                  setState(() { _selectedSocietyId = val; });
+                  setState(() {
+                    _selectedSocietyId = val;
+                  });
                 },
               ),
               const SizedBox(height: 24),
@@ -145,7 +166,10 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
                 decoration: InputDecoration(
                   hintText: '@ admin@campus.edu',
                   hintStyle: TextStyle(color: Colors.grey.shade400),
-                  prefixIcon: const Icon(Icons.alternate_email, color: Color(0xFF1E3A3A)),
+                  prefixIcon: const Icon(
+                    Icons.alternate_email,
+                    color: Color(0xFF1E3A3A),
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                   enabledBorder: OutlineInputBorder(
@@ -154,7 +178,10 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: Color(0xFFF5A623), width: 2),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFF5A623),
+                      width: 2,
+                    ),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
@@ -178,7 +205,10 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
                 decoration: InputDecoration(
                   hintText: '********',
                   hintStyle: TextStyle(color: Colors.grey.shade400),
-                  prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF1E3A3A)),
+                  prefixIcon: const Icon(
+                    Icons.lock_outline,
+                    color: Color(0xFF1E3A3A),
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                   enabledBorder: OutlineInputBorder(
@@ -187,7 +217,10 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: Color(0xFFF5A623), width: 2),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFF5A623),
+                      width: 2,
+                    ),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
