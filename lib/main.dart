@@ -12,7 +12,7 @@ class JalsiApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Jalsi Campus Events',
+      title: 'CUI Connect',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         scaffoldBackgroundColor: const Color(0xFFF5F5F0),
@@ -95,15 +95,14 @@ class RoleSelectionScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 48),
 
                 // ── Top greeting row ──────────────────────────────────────
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                      children: const [
                         Text(
                           "Let's get",
                           style: TextStyle(
@@ -121,6 +120,19 @@ class RoleSelectionScreen extends StatelessWidget {
                           ),
                         ),
                       ],
+                    ),
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E3A3A),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Icon(
+                        Icons.event_available_rounded,
+                        color: Color(0xFFF5A623),
+                        size: 26,
+                      ),
                     ),
                   ],
                 ),
@@ -200,7 +212,7 @@ class RoleSelectionScreen extends StatelessWidget {
                               ),
                             ),
                             const Text(
-                              'Jalsi',
+                              'CUI',
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 12,
@@ -359,39 +371,35 @@ class RoleSelectionScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(color: Colors.grey.shade200),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Icon(
-                        Icons.event_note_rounded,
+                      const Icon(
+                        Icons.hub_rounded,
                         color: Color(0xFFF5A623),
                         size: 32,
                       ),
-                      SizedBox(width: 16),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Jalsi',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1E3A3A),
+                      const SizedBox(width: 16),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'CUI Connect',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF1E3A3A),
+                              ),
                             ),
-                          ),
-                          Text(
-                            'Campus Event Hub',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Color(0xFF4A5568),
+                            Text(
+                              'One platform for all COMSATS societies & events',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF4A5568),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      Spacer(),
-                      Icon(
-                        Icons.arrow_forward_ios_rounded,
-                        color: Color(0xFF1E3A3A),
-                        size: 16,
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -448,4 +456,3 @@ class RoleSelectionScreen extends StatelessWidget {
     );
   }
 }
-
