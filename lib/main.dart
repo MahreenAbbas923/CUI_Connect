@@ -3,11 +3,11 @@ import 'screens/auth/student_login.dart';
 import 'screens/auth/society_admin_login.dart';
 
 void main() {
-  runApp(const JalsiApp());
+  runApp(const CuiConnect());
 }
 
-class JalsiApp extends StatelessWidget {
-  const JalsiApp({super.key});
+class CuiConnect extends StatelessWidget {
+  const CuiConnect({super.key});
 
   @override
   Widget build(BuildContext context) {
