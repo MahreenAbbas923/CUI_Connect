@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "378376929086",
+    "project_id": "cuiconnect-c65dd",
+    "storage_bucket": "cuiconnect-c65dd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:378376929086:android:c157f734e2fd55c647f66f",
+        "android_client_info": {
+          "package_name": "com.example.test_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAq60v12x7Jjy7nLbAmiSOIWHn53bwW-x4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
