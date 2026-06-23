@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../data/hardcoded_data.dart';
 
 class RecommendEventScreen extends StatefulWidget {
   const RecommendEventScreen({super.key});
@@ -160,12 +159,28 @@ class _RecommendEventScreenState extends State<RecommendEventScreen> {
                             borderSide: BorderSide.none,
                           ),
                         ),
-                        items: HardcodedData.societies.map((society) {
-                          return DropdownMenuItem<String>(
-                            value: society['id'],
-                            child: Text(society['name']),
-                          );
-                        }).toList(),
+                        items: const [
+                          DropdownMenuItem<String>(
+                            value: '1',
+                            child: Text('IEEE'),
+                          ),
+                          DropdownMenuItem<String>(
+                            value: '2',
+                            child: Text('ILC'),
+                          ),
+                          DropdownMenuItem<String>(
+                            value: '3',
+                            child: Text('Tech Society'),
+                          ),
+                          DropdownMenuItem<String>(
+                            value: '4',
+                            child: Text('Sports Club'),
+                          ),
+                          DropdownMenuItem<String>(
+                            value: '5',
+                            child: Text('Cultural Society'),
+                          ),
+                        ],
                         onChanged: (val) {
                           setState(() {
                             _selectedSocietyId = val;

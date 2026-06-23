@@ -16,10 +16,9 @@ class EventDetailsScreen extends StatefulWidget {
 }
 
 class _EventDetailsScreenState extends State<EventDetailsScreen> {
-  void _handleRegister() {
-    bool isRegistered = HardcodedData.getStudentEvents(
-      widget.studentId,
-    ).any((e) => e["id"] == widget.event["id"]);
+  void _handleRegister() async {
+    final studentEvents = await HardcodedData.getStudentEvents(widget.studentId);
+    bool isRegistered = studentEvents.any((e) => e["id"] == widget.event["id"]);
 
     if (isRegistered) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -37,60 +36,30 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
       return;
     }
 
-    if (widget.event['ticketPrice'] != 'Free') {
-      // Show buy ticket alert
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Buy Ticket'),
-          content: Text(
-            'This event requires a ticket: ${widget.event['ticketPrice']}.\nConfirm purchase?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                HardcodedData.registerForEvent(
-                  widget.studentId,
-                  widget.event["id"],
-                );
-                Navigator.pop(ctx);
-                setState(() {});
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Ticket purchased and registered!'),
-                  ),
-                );
-              },
-              child: const Text('Buy'),
-            ),
-          ],
-        ),
-      );
-    } else {
-      HardcodedData.registerForEvent(widget.studentId, widget.event["id"]);
-      setState(() {});
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Successfully registered for event!')),
-      );
-    }
+    await HardcodedData.registerForEvent(widget.studentId, widget.event["id"]);
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Successfully registered for event!')),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // Re-fetch event to get updated registered count
-    final currentEvent = HardcodedData.getAllEvents().firstWhere(
-      (e) => e["id"] == widget.event["id"],
-    );
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: HardcodedData.getStudentEvents(widget.studentId),
+      builder: (context, studentEventsSnapshot) {
+        if (studentEventsSnapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            backgroundColor: Color(0xFFF5F5F0),
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        
+        final studentEvents = studentEventsSnapshot.data ?? [];
+        final currentEvent = widget.event;
+        bool isRegistered = studentEvents.any((e) => e["id"] == currentEvent["id"]);
 
-    bool isRegistered = HardcodedData.getStudentEvents(
-      widget.studentId,
-    ).any((e) => e["id"] == currentEvent["id"]);
-
-    return Scaffold(
+        return Scaffold(
       appBar: AppBar(
         title: const Text(
           'Event Details',
@@ -137,14 +106,6 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       color: Color(0xFFF5A623),
                       fontWeight: FontWeight.bold,
                     ),
-                  ),
-                ),
-                Text(
-                  currentEvent['ticketPrice'],
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFFF5A623),
                   ),
                 ),
               ],
@@ -227,6 +188,8 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
           ],
         ),
       ),
+    );
+      },
     );
   }
 }

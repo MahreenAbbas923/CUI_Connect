@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../data/firestore_service.dart';
 import '../../data/hardcoded_data.dart';
 import '../../widgets/event_card.dart';
 import 'event_details.dart';
@@ -15,10 +16,17 @@ class _MyEventsScreenState extends State<MyEventsScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
+  late Future<List<Map<String, dynamic>>> _eventsFuture;
+
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _loadEvents();
+  }
+
+  void _loadEvents() {
+    _eventsFuture = FirestoreService.getStudentEvents(widget.studentId);
   }
 
   @override
@@ -27,7 +35,7 @@ class _MyEventsScreenState extends State<MyEventsScreen>
     super.dispose();
   }
 
-  void _cancelRegistration(String eventId) {
+  void _cancelRegistration(String eventId) async {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -64,10 +72,12 @@ class _MyEventsScreenState extends State<MyEventsScreen>
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
-            onPressed: () {
-              HardcodedData.cancelRegistration(widget.studentId, eventId);
+            onPressed: () async {
+              await HardcodedData.cancelRegistration(widget.studentId, eventId);
               Navigator.pop(ctx);
-              setState(() {});
+              setState(() {
+                _loadEvents();
+              });
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Registration cancelled.')),
               );
@@ -81,13 +91,21 @@ class _MyEventsScreenState extends State<MyEventsScreen>
 
   @override
   Widget build(BuildContext context) {
-    List<Map<String, dynamic>> myEvents =
-    HardcodedData.getStudentEvents(widget.studentId);
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _eventsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            backgroundColor: Color(0xFFF5F5F0),
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        
+        final myEvents = snapshot.data ?? [];
+        final upcomingEvents = myEvents;
+        final pastEvents = <Map<String, dynamic>>[];
 
-    List<Map<String, dynamic>> upcomingEvents = myEvents;
-    List<Map<String, dynamic>> pastEvents = [];
-
-    return Scaffold(
+        return Scaffold(
       backgroundColor: const Color(0xFFF5F5F0),
       body: SafeArea(
         child: Column(
@@ -184,6 +202,8 @@ class _MyEventsScreenState extends State<MyEventsScreen>
         ),
       ),
     );
+      },
+    );
   }
 
   Widget _buildEventList(
@@ -232,7 +252,11 @@ class _MyEventsScreenState extends State<MyEventsScreen>
                   event: event,
                 ),
               ),
-            ).then((_) => setState(() {}));
+            ).then((_) {
+              setState(() {
+                _loadEvents();
+              });
+            });
           },
           trailing: isUpcoming
               ? IconButton(

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../data/firestore_service.dart';
 import '../../data/hardcoded_data.dart';
-import '../../main.dart';
+import '../auth/student_login.dart';
 
 class SocietyProfileScreen extends StatelessWidget {
   final String societyId;
@@ -8,15 +10,33 @@ class SocietyProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final societyInfo = HardcodedData.societies.firstWhere((s) => s["id"] == societyId);
-    final societyEvents = HardcodedData.getEventsBySociety(societyId);
-    
-    int totalRegistrations = 0;
-    for (var ev in societyEvents) {
-      totalRegistrations += (ev['registeredCount'] as int);
-    }
+    return FutureBuilder<List<dynamic>>(
+      future: Future.wait([
+        FirestoreService.getEventsBySociety(societyId),
+        FirebaseFirestore.instance.collection('societies').doc(societyId).get(),
+      ]),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            backgroundColor: Color(0xFFF5F5F0),
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        
+        final societyEvents = (snapshot.data?[0] as List<Map<String, dynamic>>?) ?? [];
+        final societyDoc = snapshot.data?[1] as DocumentSnapshot?;
+        final societyData = societyDoc?.data() as Map<String, dynamic>?;
+        
+        final societyName = societyData?['name'] ?? 'Society';
+        final adminEmail = societyData?['adminEmail'] ?? 'N/A';
+        final description = societyData?['description'] ?? 'No description provided.';
+        
+        int totalRegistrations = 0;
+        for (var ev in societyEvents) {
+          totalRegistrations += (ev['registeredCount'] as int? ?? 0);
+        }
 
-    return Scaffold(
+        return Scaffold(
       backgroundColor: const Color(0xFFF5F5F0),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -39,9 +59,7 @@ class SocietyProfileScreen extends StatelessWidget {
                       radius: 36,
                       backgroundColor: const Color(0xFFF5A623),
                       child: Text(
-                        (societyInfo['name'] as String).isNotEmpty
-                            ? (societyInfo['name'] as String)[0].toUpperCase()
-                            : 'A',
+                        societyName.isNotEmpty ? societyName[0].toUpperCase() : 'S',
                         style: const TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
@@ -51,7 +69,7 @@ class SocietyProfileScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      societyInfo['name'],
+                      societyName,
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -61,7 +79,7 @@ class SocietyProfileScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'SOCIETY ID: ${societyInfo['id']}',
+                      'SOCIETY ID: $societyId',
                       style: const TextStyle(
                         fontSize: 12,
                         color: Color(0xFFF5A623),
@@ -173,9 +191,9 @@ class SocietyProfileScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _buildDetailRow(Icons.email_outlined, societyInfo['adminEmail']),
+                    _buildDetailRow(Icons.email_outlined, adminEmail),
                     const SizedBox(height: 16),
-                    _buildDetailRow(Icons.info_outline_rounded, societyInfo['description']),
+                    _buildDetailRow(Icons.info_outline_rounded, description),
                   ],
                 ),
               ),
@@ -204,7 +222,7 @@ class SocietyProfileScreen extends StatelessWidget {
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const RoleSelectionScreen(),
+                        builder: (context) => const StudentLoginScreen(),
                       ),
                           (route) => false,
                     );
@@ -225,6 +243,8 @@ class SocietyProfileScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+      },
     );
   }
 

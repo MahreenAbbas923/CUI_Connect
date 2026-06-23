@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../data/hardcoded_data.dart';
+import '../../data/gemini_service.dart';
 
 class CreateEventScreen extends StatefulWidget {
   final String societyId;
@@ -17,7 +18,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   final _timeController = TextEditingController();
   final _venueController = TextEditingController();
   final _capacityController = TextEditingController();
-  final _priceController = TextEditingController();
+  bool _isGenerating = false;
 
   String _selectedCategory = 'Technical';
   final List<String> _categories = [
@@ -92,22 +93,20 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
     return months[month - 1];
   }
 
-  void _createEvent() {
+  void _createEvent() async {
     if (_titleController.text.isEmpty ||
         _descController.text.isEmpty ||
         _dateController.text.isEmpty ||
         _timeController.text.isEmpty ||
         _venueController.text.isEmpty ||
-        _capacityController.text.isEmpty ||
-        _priceController.text.isEmpty) {
+        _capacityController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please fill all fields')),
       );
       return;
     }
 
-    final societyInfo =
-    HardcodedData.societies.firstWhere((s) => s["id"] == widget.societyId);
+    final societyInfo = {"name": "Society", "id": widget.societyId};
 
     final newEvent = {
       "id": DateTime.now().millisecondsSinceEpoch.toString(),
@@ -120,14 +119,10 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
       "venue": _venueController.text.trim(),
       "capacity": int.tryParse(_capacityController.text.trim()) ?? 100,
       "registeredCount": 0,
-      "ticketPrice":
-      _priceController.text.trim().toLowerCase() == 'free'
-          ? 'Free'
-          : _priceController.text.trim(),
       "category": _selectedCategory,
     };
 
-    HardcodedData.addEvent(newEvent);
+    await HardcodedData.addEvent(newEvent);
 
     _titleController.clear();
     _descController.clear();
@@ -135,7 +130,6 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
     _timeController.clear();
     _venueController.clear();
     _capacityController.clear();
-    _priceController.clear();
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Event successfully created!')),
@@ -232,14 +226,98 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
               ),
               const SizedBox(height: 16),
 
-              // ── Description ───────────────────────────────────────
-              TextField(
-                controller: _descController,
-                maxLines: 3,
-                decoration: _fieldDecoration(
-                  label: 'Description',
-                  prefixIcon: Icons.description_outlined,
-                ),
+              // ── Description with AI button ──────────────────────────
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _descController,
+                      maxLines: 3,
+                      decoration: _fieldDecoration(
+                        label: 'Description',
+                        prefixIcon: Icons.description_outlined,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Tooltip(
+                    message: 'Generate with AI',
+                    child: InkWell(
+                      onTap: _isGenerating
+                          ? null
+                          : () async {
+                              if (_titleController.text.trim().isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Please enter the event title first.'),
+                                  ),
+                                );
+                                return;
+                              }
+                              setState(() => _isGenerating = true);
+                              final result = await GeminiService.generateEventDescription(
+                                title: _titleController.text.trim(),
+                                category: _selectedCategory,
+                                venue: _venueController.text.trim().isEmpty
+                                    ? 'campus'
+                                    : _venueController.text.trim(),
+                              );
+                              setState(() => _isGenerating = false);
+                              if (result != null && !result.startsWith('ERROR:')) {
+                                _descController.text = result.trim();
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('AI Error: ${result ?? "No response"}'),
+                                    backgroundColor: Colors.red,
+                                    duration: const Duration(seconds: 8),
+                                  ),
+                                );
+                              }
+                            },
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        width: 52,
+                        height: 85,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF1E3A3A), Color(0xFF2E7D52)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: _isGenerating
+                            ? const Center(
+                                child: SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              )
+                            : const Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.auto_awesome, color: Color(0xFFF5A623), size: 20),
+                                  SizedBox(height: 4),
+                                  Text(
+                                    'AI',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
 
@@ -351,16 +429,6 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-
-              // ── Ticket price ──────────────────────────────────────
-              TextField(
-                controller: _priceController,
-                decoration: _fieldDecoration(
-                  label: 'Ticket Price',
-                  hint: 'Type "Free" or an amount',
-                  prefixIcon: Icons.confirmation_number_outlined,
-                ),
-              ),
 
               const SizedBox(height: 32),
 

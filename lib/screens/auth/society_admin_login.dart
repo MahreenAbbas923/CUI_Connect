@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../data/hardcoded_data.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../../data/firestore_service.dart';
 import '../admin/society_dashboard.dart';
+import 'student_login.dart';
 
 class SocietyAdminLoginScreen extends StatefulWidget {
   const SocietyAdminLoginScreen({super.key});
@@ -11,44 +13,85 @@ class SocietyAdminLoginScreen extends StatefulWidget {
 }
 
 class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
-  String? _selectedSocietyId;
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   String _errorMessage = '';
 
-  void _login() {
+  void _login() async {
     setState(() {
       _errorMessage = '';
     });
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
-    if (_selectedSocietyId == null || email.isEmpty || password.isEmpty) {
+    if (email.isEmpty || password.isEmpty) {
       setState(() {
         _errorMessage = 'Please fill all fields';
       });
       return;
     }
 
-    if (HardcodedData.societyAdminLogin(email, password)) {
-      var society = HardcodedData.getSocietyByEmail(email);
-      if (society != null && society['id'] == _selectedSocietyId) {
+    try {
+      final userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      
+      // Check if user is an approved society admin
+      final isAdmin = await FirestoreService.isUserSocietyAdmin(userCredential.user!.uid);
+      
+      if (!isAdmin) {
+        setState(() {
+          _errorMessage = 'You are not an approved society admin. Please apply for a society first.';
+        });
+        await FirebaseAuth.instance.signOut();
+        return;
+      }
+      
+      // Get society data from Firestore using adminUid
+      final society = await FirestoreService.getSocietyByAdminUid(userCredential.user!.uid);
+      
+      if (society == null) {
+        setState(() {
+          _errorMessage = 'No society found for this admin';
+        });
+        return;
+      }
+      
+      if (mounted) {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) =>
-                SocietyDashboardScreen(societyId: society['id']),
+            builder: (context) => SocietyDashboardScreen(
+              societyId: society['id'],
+              societyName: society['name'],
+            ),
           ),
         );
-      } else {
-        setState(() {
-          _errorMessage = 'Email does not match selected society';
-        });
       }
-    } else {
+    } on FirebaseAuthException catch (e) {
       setState(() {
-        _errorMessage = 'Invalid email or password';
+        _errorMessage = _getErrorMessage(e.code);
       });
+    } catch (e) {
+      setState(() {
+        _errorMessage = 'Login failed: ${e.toString()}';
+      });
+    }
+  }
+
+  String _getErrorMessage(String code) {
+    switch (code) {
+      case 'user-not-found':
+        return 'No admin found with this email';
+      case 'wrong-password':
+        return 'Incorrect password';
+      case 'invalid-email':
+        return 'Invalid email format';
+      case 'user-disabled':
+        return 'This account has been disabled';
+      default:
+        return 'Login failed: $code';
     }
   }
 
@@ -59,7 +102,16 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: const BackButton(color: Color(0xFF1E3A3A)),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Color(0xFF1E3A3A)),
+          onPressed: () {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(builder: (context) => const StudentLoginScreen()),
+              (route) => false,
+            );
+          },
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -100,57 +152,6 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
                 ),
                 const SizedBox(height: 16),
               ],
-              Text(
-                'SELECT SOCIETY',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF1E3A3A).withOpacity(0.7),
-                ),
-              ),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                value: _selectedSocietyId,
-                decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 18,
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide(color: Colors.grey.shade200),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(
-                      color: Color(0xFFF5A623),
-                      width: 2,
-                    ),
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-                hint: Text(
-                  'Choose your organization',
-                  style: TextStyle(color: Colors.grey.shade400),
-                ),
-                items: HardcodedData.societies.map((society) {
-                  return DropdownMenuItem<String>(
-                    value: society['id'],
-                    child: Text(society['name']),
-                  );
-                }).toList(),
-                onChanged: (val) {
-                  setState(() {
-                    _selectedSocietyId = val;
-                  });
-                },
-              ),
-              const SizedBox(height: 24),
               Text(
                 'ADMIN EMAIL',
                 style: TextStyle(
@@ -249,7 +250,13 @@ class _SocietyAdminLoginScreenState extends State<SocietyAdminLoginScreen> {
               ),
               const SizedBox(height: 24),
               TextButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () {
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (context) => const StudentLoginScreen()),
+                    (route) => false,
+                  );
+                },
                 child: const Text(
                   '← Back to Student Login',
                   style: TextStyle(

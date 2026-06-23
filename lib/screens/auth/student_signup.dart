@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../data/hardcoded_data.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class StudentSignupScreen extends StatefulWidget {
   const StudentSignupScreen({super.key});
@@ -9,7 +10,6 @@ class StudentSignupScreen extends StatefulWidget {
 }
 
 class _StudentSignupScreenState extends State<StudentSignupScreen> {
-  final _idController = TextEditingController();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
@@ -29,19 +29,17 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
     return digitCount >= 6 && charCount >= 2;
   }
 
-  void _signup() {
+  void _signup() async {
     setState(() {
       _errorMessage = '';
     });
 
-    final id = _idController.text.trim();
     final email = _emailController.text.trim();
     final phone = _phoneController.text.trim();
     final password = _passwordController.text;
     final confirmPassword = _confirmPasswordController.text;
 
-    if (id.isEmpty ||
-        _nameController.text.isEmpty ||
+    if (_nameController.text.isEmpty ||
         email.isEmpty ||
         phone.isEmpty ||
         _deptController.text.isEmpty ||
@@ -82,27 +80,52 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
       return;
     }
 
-    if (HardcodedData.studentExists(id)) {
-      setState(() {
-        _errorMessage = 'Student ID already registered';
+    try {
+      final userCredential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(email: email, password: password);
+      
+      // Store additional user data in Firestore
+      await FirebaseFirestore.instance
+          .collection('students')
+          .doc(userCredential.user!.uid)
+          .set({
+        'uid': userCredential.user!.uid,
+        'name': _nameController.text.trim(),
+        'email': email,
+        'phone': phone,
+        'department': _deptController.text.trim(),
+        'registeredEvents': <String>[],
+        'createdAt': FieldValue.serverTimestamp(),
       });
-      return;
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Registration successful! Please login.')),
+        );
+        Navigator.pop(context);
+      }
+    } on FirebaseAuthException catch (e) {
+      setState(() {
+        _errorMessage = _getErrorMessage(e.code);
+      });
+    } catch (e) {
+      setState(() {
+        _errorMessage = 'Registration failed: ${e.toString()}';
+      });
     }
+  }
 
-    HardcodedData.addStudent({
-      "id": id,
-      "name": _nameController.text.trim(),
-      "email": email,
-      "phone": phone,
-      "department": _deptController.text.trim(),
-      "password": password,
-      "registeredEvents": <String>[],
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Registration successful! Please login.')),
-    );
-    Navigator.pop(context);
+  String _getErrorMessage(String code) {
+    switch (code) {
+      case 'email-already-in-use':
+        return 'This email is already registered';
+      case 'invalid-email':
+        return 'Invalid email format';
+      case 'weak-password':
+        return 'Password is too weak';
+      default:
+        return 'Registration failed: $code';
+    }
   }
 
   @override
@@ -167,36 +190,6 @@ class _StudentSignupScreenState extends State<StudentSignupScreen> {
               ],
 
               // ── Fields ────────────────────────────────────────────────
-              TextField(
-                controller: _idController,
-                decoration: InputDecoration(
-                  labelText: 'Student ID *',
-                  hintText: 'e.g. S12345',
-                  prefixIcon: const Icon(
-                    Icons.badge_outlined,
-                    color: Color(0xFF1E3A3A),
-                  ),
-                  labelStyle: const TextStyle(color: Color(0xFF1E3A3A)),
-                  filled: true,
-                  fillColor: Colors.white,
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide(color: Colors.grey.shade200),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(
-                      color: Color(0xFFF5A623),
-                      width: 2,
-                    ),
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
 
               TextField(
                 controller: _nameController,

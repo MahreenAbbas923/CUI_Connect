@@ -90,32 +90,18 @@ class EventCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.people_alt_outlined,
-                        size: 16,
-                        color: Colors.grey.shade500,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${event['registeredCount']} / ${event['capacity']}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                    ],
+                  Icon(
+                    Icons.people_alt_outlined,
+                    size: 16,
+                    color: Colors.grey.shade500,
                   ),
+                  const SizedBox(width: 4),
                   Text(
-                    event['ticketPrice'] == 'Free'
-                        ? 'Free'
-                        : '${event['ticketPrice']}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFF5A623),
+                    '${event['registeredCount']} / ${event['capacity']}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey.shade600,
                     ),
                   ),
                 ],

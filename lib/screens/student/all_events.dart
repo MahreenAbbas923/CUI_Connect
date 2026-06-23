@@ -16,20 +16,42 @@ class _AllEventsScreenState extends State<AllEventsScreen> {
   String _searchQuery = '';
   String _selectedSocietyId = 'All';
 
+  late Future<List<Map<String, dynamic>>> _eventsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadEvents();
+  }
+
+  void _loadEvents() {
+    _eventsFuture = HardcodedData.getAllEvents();
+  }
+
   @override
   Widget build(BuildContext context) {
-    List<Map<String, dynamic>> filteredEvents =
-    HardcodedData.getAllEvents().where((event) {
-      bool matchesSearch = event['title']
-          .toString()
-          .toLowerCase()
-          .contains(_searchQuery.toLowerCase());
-      bool matchesSociety =
-          _selectedSocietyId == 'All' || event['societyId'] == _selectedSocietyId;
-      return matchesSearch && matchesSociety;
-    }).toList();
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _eventsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            backgroundColor: Color(0xFFF5F5F0),
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        
+        final allEvents = snapshot.data ?? [];
+        final filteredEvents = allEvents.where((event) {
+          bool matchesSearch = event['title']
+              .toString()
+              .toLowerCase()
+              .contains(_searchQuery.toLowerCase());
+          bool matchesSociety =
+              _selectedSocietyId == 'All' || event['societyId'] == _selectedSocietyId;
+          return matchesSearch && matchesSociety;
+        }).toList();
 
-    return Scaffold(
+        return Scaffold(
       backgroundColor: const Color(0xFFF5F5F0),
       body: SafeArea(
         child: Padding(
@@ -123,15 +145,6 @@ class _AllEventsScreenState extends State<AllEventsScreen> {
                         _selectedSocietyId = 'All';
                       }),
                     ),
-                    ...HardcodedData.societies.map(
-                          (society) => SocietyChip(
-                        societyName: society['name'],
-                        isSelected: _selectedSocietyId == society['id'],
-                        onTap: () => setState(() {
-                          _selectedSocietyId = society['id'];
-                        }),
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -189,7 +202,11 @@ class _AllEventsScreenState extends State<AllEventsScreen> {
                               event: event,
                             ),
                           ),
-                        ).then((_) => setState(() {}));
+                        ).then((_) {
+                          setState(() {
+                            _loadEvents();
+                          });
+                        });
                       },
                     );
                   },
@@ -199,6 +216,8 @@ class _AllEventsScreenState extends State<AllEventsScreen> {
           ),
         ),
       ),
+    );
+      },
     );
   }
 }

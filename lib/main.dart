@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 import 'screens/auth/student_login.dart';
 import 'screens/auth/society_admin_login.dart';
+import 'screens/auth/super_admin_login.dart';
+import 'screens/auth/splash_screen.dart';
+import 'screens/student/society_request_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const CuiConnect());
 }
 
@@ -41,7 +50,8 @@ class CuiConnect extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(32.0),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 18.0),
+            padding:
+            const EdgeInsets.symmetric(horizontal: 32.0, vertical: 18.0),
             textStyle: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -52,7 +62,8 @@ class CuiConnect extends StatelessWidget {
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: Colors.white,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+          contentPadding:
+          const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(32.0),
             borderSide: BorderSide.none,
@@ -76,7 +87,18 @@ class CuiConnect extends StatelessWidget {
           ),
         ),
       ),
-      home: const RoleSelectionScreen(),
+      home: const SplashScreen(),
+      // Named route for society request — receives studentId as argument
+      onGenerateRoute: (settings) {
+        if (settings.name == '/society-request') {
+          final studentId = settings.arguments as String;
+          return MaterialPageRoute(
+            builder: (context) =>
+                SocietyRequestScreen(studentId: studentId),
+          );
+        }
+        return null;
+      },
     );
   }
 }
@@ -95,7 +117,6 @@ class RoleSelectionScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-
                 // ── Top greeting row ──────────────────────────────────────
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -137,7 +158,7 @@ class RoleSelectionScreen extends StatelessWidget {
                   ],
                 ),
 
-                const SizedBox(height: 32),
+                const SizedBox(height: 28),
 
                 // ── Dark hero card ────────────────────────────────────────
                 Container(
@@ -194,8 +215,7 @@ class RoleSelectionScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 16),
-                      // Decorative circle progress indicator style widget
+                      const SizedBox(width: 15),
                       SizedBox(
                         width: 72,
                         height: 72,
@@ -207,7 +227,8 @@ class RoleSelectionScreen extends StatelessWidget {
                               strokeWidth: 5,
                               backgroundColor:
                               Colors.white.withOpacity(0.15),
-                              valueColor: const AlwaysStoppedAnimation<Color>(
+                              valueColor:
+                              const AlwaysStoppedAnimation<Color>(
                                 Color(0xFFF5A623),
                               ),
                             ),
@@ -226,7 +247,7 @@ class RoleSelectionScreen extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 28),
+                const SizedBox(height: 25),
 
                 // ── Section label ─────────────────────────────────────────
                 const Text(
@@ -361,6 +382,74 @@ class RoleSelectionScreen extends StatelessWidget {
                   ],
                 ),
 
+                const SizedBox(height: 16),
+
+                // ── Super Admin card ─────────────────────────────────────
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const SuperAdminLoginScreen(),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: Colors.grey.shade200),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE8F5E9),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(
+                            Icons.supervisor_account_rounded,
+                            color: Color(0xFF2E7D32),
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Super Admin',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF1E3A3A),
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                'Review society requests',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 16,
+                          color: Colors.grey.shade400,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
                 const SizedBox(height: 28),
 
                 // ── App name / tagline ────────────────────────────────────
@@ -371,15 +460,15 @@ class RoleSelectionScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(color: Colors.grey.shade200),
                   ),
-                  child: Row(
+                  child: const Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.hub_rounded,
                         color: Color(0xFFF5A623),
                         size: 32,
                       ),
-                      const SizedBox(width: 16),
-                      const Expanded(
+                      SizedBox(width: 16),
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -428,13 +517,15 @@ class RoleSelectionScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const SocietyAdminLoginScreen(),
+                        builder: (context) =>
+                        const SocietyAdminLoginScreen(),
                       ),
                     );
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF1E3A3A),
-                    side: const BorderSide(color: Color(0xFF1E3A3A), width: 2),
+                    side: const BorderSide(
+                        color: Color(0xFF1E3A3A), width: 2),
                     padding: const EdgeInsets.symmetric(vertical: 18.0),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(32.0),

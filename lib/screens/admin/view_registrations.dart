@@ -8,15 +8,23 @@ class ViewRegistrationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final event = HardcodedData.getAllEvents().firstWhere(
-          (e) => e["id"] == eventId,
-    );
-    final registrations = HardcodedData.getEventRegistrations(eventId);
-    final int registered = registrations.length;
-    final int capacity = event['capacity'] ?? 100;
-    final int remaining = capacity - registered;
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: HardcodedData.getEventRegistrations(eventId),
+      builder: (context, registrationsSnapshot) {
+        if (registrationsSnapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            backgroundColor: Color(0xFFF5F5F0),
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        
+        final registrations = registrationsSnapshot.data ?? [];
+        final int registered = registrations.length;
+        final int capacity = 100;
+        final int remaining = capacity - registered;
+        final event = {"title": "Event", "category": "Event", "date": "", "venue": ""};
 
-    return Scaffold(
+        return Scaffold(
       backgroundColor: const Color(0xFFF5F5F0),
       body: SafeArea(
         child: Column(
@@ -69,7 +77,7 @@ class ViewRegistrationsScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      event['category'] ?? 'Event',
+                      event['category']?.toString() ?? 'Event',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,
@@ -81,7 +89,7 @@ class ViewRegistrationsScreen extends StatelessWidget {
 
                   // Event title
                   Text(
-                    event['title'],
+                    event['title']?.toString() ?? 'Event',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 22,
@@ -364,6 +372,8 @@ class ViewRegistrationsScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+      },
     );
   }
 }

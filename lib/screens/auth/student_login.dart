@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import '../../data/hardcoded_data.dart';
-import '../student/student_dashboard.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../data/firestore_service.dart';
 import 'student_signup.dart';
-
+import 'society_admin_login.dart';
+import 'super_admin_login.dart';
+import '../student/student_dashboard.dart';
 class StudentLoginScreen extends StatefulWidget {
   const StudentLoginScreen({super.key});
 
@@ -11,35 +14,111 @@ class StudentLoginScreen extends StatefulWidget {
 }
 
 class _StudentLoginScreenState extends State<StudentLoginScreen> {
-  final _idController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _isLoading = false;
+  bool _obscurePassword = true;
   String _errorMessage = '';
 
-  void _login() {
+  @override
+  void initState() {
+    super.initState();
+  }
+
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _login() async {
     setState(() {
       _errorMessage = '';
+      _isLoading = true;
     });
-    final id = _idController.text.trim();
+
+    final email = _emailController.text.trim();
     final password = _passwordController.text;
 
-    if (id.isEmpty || password.isEmpty) {
+    if (email.isEmpty || password.isEmpty) {
       setState(() {
-        _errorMessage = 'Please enter both ID and password';
+        _errorMessage = 'Please enter both email and password';
+        _isLoading = false;
       });
       return;
     }
 
-    if (HardcodedData.studentLogin(id, password)) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => StudentDashboardScreen(studentId: id),
-        ),
+    try {
+      final userCredential =
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
       );
-    } else {
+
+      final uid = userCredential.user!.uid;
+
+      // Check if the student has been promoted to society admin
+      var studentData = await FirestoreService.getStudentById(uid);
+      
+      // Auto-create missing student document if it doesn't exist
+      if (studentData == null) {
+        await FirebaseFirestore.instance.collection('students').doc(uid).set({
+          'uid': uid,
+          'name': 'Student',
+          'email': email,
+          'phone': '',
+          'department': '',
+          'registeredEvents': <String>[],
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+        studentData = await FirestoreService.getStudentById(uid);
+      }
+
+      final isAdmin = studentData?['isSocietyAdmin'] ?? false;
+
+      if (!mounted) return;
+
+      if (isAdmin) {
+        await FirebaseAuth.instance.signOut();
+        if (!mounted) return;
+        setState(() {
+          _errorMessage = 'You are a Society Admin. Please use the Society Admin Login portal.';
+        });
+      } else {
+        // Regular student
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => StudentDashboardScreen(studentId: uid),
+          ),
+        );
+      }
+    } on FirebaseAuthException catch (e) {
       setState(() {
-        _errorMessage = 'Invalid ID or password';
+        _errorMessage = _getErrorMessage(e.code);
       });
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+
+  String _getErrorMessage(String code) {
+    switch (code) {
+      case 'user-not-found':
+        return 'No account found with this email';
+      case 'wrong-password':
+        return 'Incorrect password';
+      case 'invalid-email':
+        return 'Invalid email format';
+      case 'user-disabled':
+        return 'This account has been disabled';
+      case 'invalid-credential':
+        return 'Invalid email or password';
+      default:
+        return 'Login failed. Please try again.';
     }
   }
 
@@ -51,6 +130,34 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: const BackButton(color: Color(0xFF1E3A3A)),
+        actions: [
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert, color: Color(0xFF1E3A3A)),
+            onSelected: (value) {
+              if (value == 'super') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SuperAdminLoginScreen()),
+                );
+              } else if (value == 'society') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SocietyAdminLoginScreen()),
+                );
+              }
+            },
+            itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+              const PopupMenuItem<String>(
+                value: 'super',
+                child: Text('Login as Super Admin'),
+              ),
+              const PopupMenuItem<String>(
+                value: 'society',
+                child: Text('Login as Society Admin'),
+              ),
+            ],
+          ),
+        ],
       ),
       body: Center(
         child: SafeArea(
@@ -82,27 +189,44 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
                   style: TextStyle(color: Color(0xFFF5A623)),
                 ),
                 const SizedBox(height: 48),
+
                 if (_errorMessage.isNotEmpty) ...[
-                  Text(
-                    _errorMessage,
-                    style: const TextStyle(
-                      color: Colors.red,
-                      fontWeight: FontWeight.bold,
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.red.shade50,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.red.shade200),
                     ),
-                    textAlign: TextAlign.center,
+                    child: Row(
+                      children: [
+                        const Icon(Icons.error_outline,
+                            color: Colors.red, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _errorMessage,
+                            style: const TextStyle(
+                                color: Colors.red, fontSize: 13),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 16),
                 ],
+
+                // Email field
                 TextField(
-                  controller: _idController,
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
-                    labelText: 'Student ID',
-                    hintText: 'e.g. S12345',
-                    prefixIcon: const Icon(
-                      Icons.badge_outlined,
-                      color: Color(0xFF1E3A3A),
-                    ),
-                    labelStyle: const TextStyle(color: Color(0xFF1E3A3A)),
+                    labelText: 'Email',
+                    hintText: 'e.g. student@uni.edu',
+                    prefixIcon: const Icon(Icons.email_outlined,
+                        color: Color(0xFF1E3A3A)),
+                    labelStyle:
+                    const TextStyle(color: Color(0xFF1E3A3A)),
                     filled: true,
                     fillColor: Colors.white,
                     enabledBorder: OutlineInputBorder(
@@ -112,9 +236,7 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
                       borderSide: const BorderSide(
-                        color: Color(0xFFF5A623),
-                        width: 2,
-                      ),
+                          color: Color(0xFFF5A623), width: 2),
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
@@ -122,17 +244,32 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
                     ),
                   ),
                 ),
+
                 const SizedBox(height: 16),
+
+                // Password field
                 TextField(
                   controller: _passwordController,
-                  obscureText: true,
+                  obscureText: _obscurePassword,
                   decoration: InputDecoration(
                     labelText: 'Password',
-                    prefixIcon: const Icon(
-                      Icons.lock_outline,
-                      color: Color(0xFF1E3A3A),
+                    prefixIcon: const Icon(Icons.lock_outline,
+                        color: Color(0xFF1E3A3A)),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        color: Colors.grey,
+                        size: 20,
+                      ),
+                      onPressed: () {
+                        setState(() =>
+                        _obscurePassword = !_obscurePassword);
+                      },
                     ),
-                    labelStyle: const TextStyle(color: Color(0xFF1E3A3A)),
+                    labelStyle:
+                    const TextStyle(color: Color(0xFF1E3A3A)),
                     filled: true,
                     fillColor: Colors.white,
                     enabledBorder: OutlineInputBorder(
@@ -142,9 +279,7 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
                       borderSide: const BorderSide(
-                        color: Color(0xFFF5A623),
-                        width: 2,
-                      ),
+                          color: Color(0xFFF5A623), width: 2),
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
@@ -152,33 +287,40 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
                     ),
                   ),
                 ),
+
                 const SizedBox(height: 32),
+
                 ElevatedButton(
-                  onPressed: _login,
+                  onPressed: _isLoading ? null : _login,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFF5A623),
                     foregroundColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(32),
-                    ),
+                        borderRadius: BorderRadius.circular(32)),
                     textStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                    ),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8),
                   ),
-                  child: const Text('LOGIN'),
+                  child: _isLoading
+                      ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white))
+                      : const Text('LOGIN'),
                 ),
-                const SizedBox(height: 24),
+
+
+
                 TextButton(
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const StudentSignupScreen(),
-                      ),
+                          builder: (context) => const StudentSignupScreen()),
                     );
                   },
                   child: const Text(

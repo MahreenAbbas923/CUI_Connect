@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../data/firestore_service.dart';
 import '../../data/hardcoded_data.dart';
 import 'manage_events.dart';
 import 'create_event.dart';
 import 'society_profile.dart';
-import '../../main.dart';
+import 'society_analytics.dart';
+import '../auth/student_login.dart';
 
 class SocietyDashboardScreen extends StatefulWidget {
   final String societyId;
-  const SocietyDashboardScreen({super.key, required this.societyId});
+  const SocietyDashboardScreen({super.key, required this.societyId, required societyName});
 
   @override
   State<SocietyDashboardScreen> createState() => _SocietyDashboardScreenState();
@@ -42,7 +45,7 @@ class _SocietyDashboardScreenState extends State<SocietyDashboardScreen> {
       if (mounted) {
         Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(builder: (context) => const RoleSelectionScreen()),
+          MaterialPageRoute(builder: (context) => const StudentLoginScreen()),
           (route) => false,
         );
       }
@@ -60,6 +63,7 @@ class _SocietyDashboardScreenState extends State<SocietyDashboardScreen> {
       ),
       ManageEventsScreen(societyId: widget.societyId),
       CreateEventScreen(societyId: widget.societyId),
+      SocietyAnalyticsScreen(societyId: widget.societyId),
       SocietyProfileScreen(societyId: widget.societyId),
     ];
 
@@ -110,8 +114,13 @@ class _SocietyDashboardScreenState extends State<SocietyDashboardScreen> {
               label: 'Create',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.business_outlined),
-              activeIcon: Icon(Icons.business_rounded),
+              icon: const Icon(Icons.analytics_outlined),
+              activeIcon: const Icon(Icons.analytics_rounded),
+              label: 'Analytics',
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.business_outlined),
+              activeIcon: const Icon(Icons.business_rounded),
               label: 'Profile',
             ),
           ],
@@ -135,16 +144,31 @@ class SocietyHomeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final societyInfo =
-    HardcodedData.societies.firstWhere((s) => s["id"] == societyId);
-    final societyEvents = HardcodedData.getEventsBySociety(societyId);
+    return FutureBuilder<List<dynamic>>(
+      future: Future.wait([
+        FirestoreService.getEventsBySociety(societyId),
+        FirebaseFirestore.instance.collection('societies').doc(societyId).get(),
+      ]),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            backgroundColor: Color(0xFFF5F5F0),
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        
+        final societyEvents = (snapshot.data?[0] as List<Map<String, dynamic>>?) ?? [];
+        final societyDoc = snapshot.data?[1] as DocumentSnapshot?;
+        final societyData = societyDoc?.data() as Map<String, dynamic>?;
+        
+        final societyName = societyData?['name'] ?? 'Society';
 
-    int totalRegistrations = 0;
-    for (var ev in societyEvents) {
-      totalRegistrations += (ev['registeredCount'] as int);
-    }
+        int totalRegistrations = 0;
+        for (var ev in societyEvents) {
+          totalRegistrations += (ev['registeredCount'] as int? ?? 0);
+        }
 
-    return Scaffold(
+        return Scaffold(
       backgroundColor: const Color(0xFFF5F5F0),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -166,7 +190,7 @@ class SocietyHomeTab extends StatelessWidget {
                         style: TextStyle(color: Colors.grey, fontSize: 14),
                       ),
                       Text(
-                        societyInfo['name'],
+                        societyName,
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
@@ -178,9 +202,9 @@ class SocietyHomeTab extends StatelessWidget {
                   CircleAvatar(
                     backgroundColor: const Color(0xFF1E3A3A),
                     child: Text(
-                      (societyInfo['name'] as String).isNotEmpty
-                          ? (societyInfo['name'] as String)[0].toUpperCase()
-                          : 'A',
+                      societyName.isNotEmpty
+                          ? societyName[0].toUpperCase()
+                          : 'S',
                       style: const TextStyle(
                         color: Color(0xFFF5A623),
                         fontWeight: FontWeight.bold,
@@ -276,16 +300,6 @@ class SocietyHomeTab extends StatelessWidget {
                       value: totalRegistrations.toString(),
                       color: const Color(0xFFE8F5E9),
                       iconColor: const Color(0xFF2E7D32),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: _buildStatCard(
-                      icon: Icons.star_rounded,
-                      label: 'Rating',
-                      value: '4.8',
-                      color: const Color(0xFFE3F2FD),
-                      iconColor: const Color(0xFF1565C0),
                     ),
                   ),
                 ],
@@ -437,6 +451,8 @@ class SocietyHomeTab extends StatelessWidget {
           ),
         ),
       ),
+    );
+      },
     );
   }
 

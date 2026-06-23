@@ -10,7 +10,7 @@ class ManageStudentsScreen extends StatefulWidget {
 }
 
 class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
-  void _removeStudent(String studentId, String studentName) {
+  void _removeStudent(String studentId, String studentName) async {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -39,8 +39,8 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
               elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
-            onPressed: () {
-              HardcodedData.removeStudentFromEvent(studentId, widget.eventId);
+            onPressed: () async {
+              await HardcodedData.removeStudentFromEvent(studentId, widget.eventId);
               Navigator.pop(ctx);
               setState(() {});
               ScaffoldMessenger.of(context).showSnackBar(
@@ -56,9 +56,19 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final registrations = HardcodedData.getEventRegistrations(widget.eventId);
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: HardcodedData.getEventRegistrations(widget.eventId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            backgroundColor: Color(0xFFF5F5F0),
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        
+        final registrations = snapshot.data ?? [];
 
-    return Scaffold(
+        return Scaffold(
       backgroundColor: const Color(0xFFF5F5F0),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -159,6 +169,8 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
           ],
         ),
       ),
+    );
+      },
     );
   }
 }

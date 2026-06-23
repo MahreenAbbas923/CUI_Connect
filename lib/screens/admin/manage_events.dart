@@ -15,7 +15,6 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
 
   void _editEvent(Map<String, dynamic> event) {
     final TextEditingController timeController = TextEditingController(text: event['time']);
-    final TextEditingController priceController = TextEditingController(text: event['ticketPrice']);
 
     showDialog(
       context: context,
@@ -37,15 +36,6 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
                 focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFF5A623))),
               ),
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: priceController,
-              decoration: const InputDecoration(
-                labelText: 'Ticket Price (e.g., Rs.500 or Free)',
-                labelStyle: TextStyle(color: Color(0xFF1E3A3A)),
-                focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFF5A623))),
-              ),
-            ),
           ],
         ),
         actions: [
@@ -63,7 +53,6 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
             onPressed: () {
               final updatedEvent = Map<String, dynamic>.from(event);
               updatedEvent['time'] = timeController.text;
-              updatedEvent['ticketPrice'] = priceController.text;
               HardcodedData.updateEvent(event['id'], updatedEvent);
               Navigator.pop(ctx);
               setState(() {});
@@ -122,24 +111,32 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final societyInfo =
-    HardcodedData.societies.firstWhere((s) => s["id"] == widget.societyId);
-    List<Map<String, dynamic>> societyEvents =
-    HardcodedData.getEventsBySociety(widget.societyId);
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: HardcodedData.getEventsBySociety(widget.societyId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            backgroundColor: Color(0xFFF5F5F0),
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        
+        final allEvents = snapshot.data ?? [];
+        List<Map<String, dynamic>> societyEvents = List.from(allEvents);
+        final societyInfo = {"name": "Society", "id": widget.societyId};
 
-    if (_searchQuery.isNotEmpty) {
-      societyEvents = societyEvents
-          .where((e) => e['title']
-          .toString()
-          .toLowerCase()
-          .contains(_searchQuery.toLowerCase()))
-          .toList();
-    }
+        if (_searchQuery.isNotEmpty) {
+          societyEvents = societyEvents
+              .where((e) => e['title']
+              .toString()
+              .toLowerCase()
+              .contains(_searchQuery.toLowerCase()))
+              .toList();
+        }
 
-    final allEvents = HardcodedData.getEventsBySociety(widget.societyId);
-    final totalRegistrations = allEvents.fold<int>(0, (sum, e) => sum + (e['registeredCount'] as int));
+        final totalRegistrations = allEvents.fold<int>(0, (sum, e) => sum + (e['registeredCount'] as int? ?? 0));
 
-    return Scaffold(
+        return Scaffold(
       backgroundColor: const Color(0xFFF5F5F0),
       body: SafeArea(
         child: Column(
@@ -416,6 +413,8 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
           ],
         ),
       ),
+    );
+      },
     );
   }
 }
