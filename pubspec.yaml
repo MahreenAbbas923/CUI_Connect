@@ -99,6 +99,7 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
   assets:
+    - .env
     - assets/note1.wav
     - assets/note2.wav
     - assets/note3.wav
